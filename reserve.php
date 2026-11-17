@@ -7,7 +7,9 @@ $s = $pdo->prepare('SELECT * FROM rooms WHERE id=? AND active=1');
 $s->execute([$roomId]);
 $room = $s->fetch();
 if (!$room) { http_response_code(404); exit('Salle introuvable.'); }
-
+$eq = $pdo->prepare('SELECT e.name FROM equipments e JOIN room_equipments re ON re.equipment_id = e.id WHERE re.room_id = ?');
+$eq->execute([$roomId]);
+$equipments = $eq->fetchAll(PDO::FETCH_COLUMN);
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -42,14 +44,18 @@ include __DIR__ . '/includes/header.php';
 <div class="card" style="max-width:520px;margin:auto">
   <h2>Réserver : <?= e($room['name']) ?></h2>
   <p>📍 <?= e($room['building']) ?> — étage <?= (int)$room['floor'] ?> · 👥 <?= (int)$room['capacity'] ?> places</p>
+  <p><?php foreach ($equipments as $n): ?><span class="tag"><?= e($n) ?></span><?php endforeach; ?></p>
   <form method="post" id="resForm">
     <?= csrf_field() ?>
     <input type="hidden" name="room_id" value="<?= $roomId ?>">
-    <label>Date</label><input type="date" name="date" min="<?= date('Y-m-d') ?>" value="<?= e($_POST['date'] ?? '') ?>" required>
+    <label>Date</label><input type="date" name="date" min="<?= date('Y-m-d') ?>" value="<?= e($_POST['date'] ?? $_GET['date'] ??'') ?>" required>
     <label>Heure de début</label><input type="time" name="start" min="08:00" max="20:00" value="<?= e($_POST['start'] ?? '') ?>" required>
     <label>Heure de fin</label><input type="time" name="end" min="08:00" max="20:00" value="<?= e($_POST['end'] ?? '') ?>" required>
     <div id="availability"></div>
     <p><button class="btn green">Confirmer la réservation</button> <a class="btn gray" href="index.php">Retour</a></p>
   </form>
 </div>
+<h3>Disponibilités du jour</h3>
+<div id="timeline"><p>Choisissez une date pour voir les créneaux.</p></div>
+<p><span class="tag free">Libre</span> <span class="tag busy">Réservée</span> <span class="tag maint">Maintenance</span></p>
 <?php include __DIR__ . '/includes/footer.php'; ?>

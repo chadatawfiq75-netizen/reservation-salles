@@ -31,35 +31,38 @@ $allEq = $pdo->query('SELECT * FROM equipments ORDER BY name')->fetchAll();
 $title = 'Catalogue des salles';
 include __DIR__ . '/includes/header.php';
 ?>
-<h2>Catalogue des salles</h2>
-<form class="card filters" method="get">
-  <div><label>Capacité min.</label><input type="number" min="1" name="capacity" value="<?= $cap ?: '' ?>"></div>
-  <div><label>Bâtiment</label>
-    <select name="building"><option value="">Tous</option>
-      <?php foreach ($buildings as $b): ?>
-        <option <?= ($_GET['building'] ?? '') === $b ? 'selected' : '' ?>><?= e($b) ?></option>
-      <?php endforeach; ?>
-    </select></div>
-  <div><label>Étage</label><input type="number" name="floor" value="<?= e($_GET['floor'] ?? '') ?>"></div>
-  <div><label>Équipements</label>
+<div class="hero"><h1>Trouvez et réservez votre espace</h1><p>Salles de réunion, open spaces, bureaux partagés et plus encore.</p></div>
+
+<form class="filter-bar" method="get">
+  <div class="filter-row">
+    <div><label>👥 Capacité min.</label><input type="number" min="1" name="capacity" value="<?= $cap ?: '' ?>" placeholder="Ex : 10"></div>
+    <div><label>🏢 Bâtiment</label>
+      <select name="building"><option value="">Tous</option>
+        <?php foreach ($buildings as $b): ?>
+          <option <?= ($_GET['building'] ?? '') === $b ? 'selected' : '' ?>><?= e($b) ?></option>
+        <?php endforeach; ?>
+      </select></div>
+    <div><label>⬆️ Étage</label><input type="number" name="floor" value="<?= e($_GET['floor'] ?? '') ?>" placeholder="Tous"></div>
+  </div>
+  <label>🛠️ Équipements</label>
+  <div class="chips">
     <?php foreach ($allEq as $eq): ?>
-      <label style="font-weight:400;margin:2px 0"><input type="checkbox" name="eq[]" value="<?= $eq['id'] ?>"
-        <?= in_array((int)$eq['id'], $selEq) ? 'checked' : '' ?>> <?= e($eq['name']) ?></label>
-    <?php endforeach; ?></div>
-  <div><button class="btn">Filtrer</button> <a class="btn gray" href="index.php">Réinitialiser</a></div>
+      <label class="chip"><input type="checkbox" name="eq[]" value="<?= $eq['id'] ?>" <?= in_array((int)$eq['id'], $selEq) ? 'checked' : '' ?>><span><?= e($eq['name']) ?></span></label>
+    <?php endforeach; ?>
+  </div>
+  <div class="filter-actions"><button class="btn">🔍 Filtrer</button> <a class="btn gray" href="index.php">Réinitialiser</a></div>
 </form>
 
+<p class="count"><?= count($rooms) ?> salle(s) trouvée(s)</p>
 <div class="grid">
 <?php foreach ($rooms as $r): ?>
-  <div class="card">
-    <h3><?= e($r['name']) ?></h3>
-    <p>👥 <?= (int)$r['capacity'] ?> places<br>📍 <?= e($r['building']) ?> — étage <?= (int)$r['floor'] ?></p>
-    <p><?= e($r['description']) ?></p>
-    <p><?php foreach (array_filter(explode(',', (string)$r['equipments'])) as $eqName): ?>
-      <span class="tag"><?= e($eqName) ?></span><?php endforeach; ?></p>
+  <div class="card room-card">
+    <div class="room-top"><h3><?= e($r['name']) ?></h3><span class="cap">👥 <?= (int)$r['capacity'] ?></span></div>
+    <p class="room-loc">📍 <?= e($r['building']) ?> · étage <?= (int)$r['floor'] ?></p>
+    <p class="room-desc"><?= e($r['description']) ?></p>
+    <p><?php foreach (array_filter(explode(',', (string)$r['equipments'])) as $eqName): ?><span class="tag"><?= e($eqName) ?></span><?php endforeach; ?></p>
     <a class="btn" href="reserve.php?room_id=<?= $r['id'] ?>">Réserver</a>
   </div>
 <?php endforeach; ?>
 <?php if (!$rooms): ?><p>Aucune salle ne correspond à vos critères.</p><?php endif; ?>
 </div>
-<?php include __DIR__ . '/includes/footer.php'; ?>

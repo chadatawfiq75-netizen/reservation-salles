@@ -12,6 +12,7 @@
   <div class="links">
   <?php if (is_logged()): ?>
     <a href="<?= BASE ?>index.php">Salles</a>
+    <a href="<?= BASE ?>calendar.php">Calendrier</a>
     <a href="<?= BASE ?>my_reservations.php">Mes réservations</a>
     <?php if (is_admin()): ?>
       <a href="<?= BASE ?>admin/dashboard.php">Dashboard</a>
