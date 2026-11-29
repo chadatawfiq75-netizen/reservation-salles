@@ -49,8 +49,18 @@ include __DIR__ . '/includes/header.php';
     <?= csrf_field() ?>
     <input type="hidden" name="room_id" value="<?= $roomId ?>">
     <label>Date</label><input type="date" name="date" min="<?= date('Y-m-d') ?>" value="<?= e($_POST['date'] ?? $_GET['date'] ??'') ?>" required>
-    <label>Heure de début</label><input type="time" name="start" min="08:00" max="20:00" value="<?= e($_POST['start'] ?? '') ?>" required>
-    <label>Heure de fin</label><input type="time" name="end" min="08:00" max="20:00" value="<?= e($_POST['end'] ?? '') ?>" required>
+    <label>Heure de début</label><input id="start" type="time" name="start" min="08:00" max="20:00" value="<?= e($_POST['start'] ?? '') ?>" required>
+    <label>Durée</label>
+<select id="duree">
+  <option value="">-- Choisir --</option>
+  <option value="30">30 min</option>
+  <option value="60">1h</option>
+  <option value="90">1h30</option>
+  <option value="120">2h</option>
+  <option value="180">3h</option>
+  <option value="240">4h</option>
+</select>
+    <label>Heure de fin</label><input id="end" type="time" name="end" min="08:00" max="20:00" value="<?= e($_POST['end'] ?? '') ?>" required>
     <div id="availability"></div>
     <p><button class="btn green">Confirmer la réservation</button> <a class="btn gray" href="index.php">Retour</a></p>
   </form>
@@ -58,4 +68,30 @@ include __DIR__ . '/includes/header.php';
 <h3>Disponibilités du jour</h3>
 <div id="timeline"><p>Choisissez une date pour voir les créneaux.</p></div>
 <p><span class="tag free">Libre</span> <span class="tag busy">Réservée</span> <span class="tag maint">Maintenance</span></p>
+<script>
+(function () {
+  const start = document.getElementById('start');
+  const end   = document.getElementById('end');
+  const duree = document.getElementById('duree');
+
+  function calcFin() {
+    if (!start.value || !duree.value) return;
+    const [h, m] = start.value.split(':').map(Number);
+    const total = h * 60 + m + parseInt(duree.value, 10);
+    if (total >= 24 * 60) {
+      alert("La réservation dépasse minuit.");
+      return;
+    }
+    end.value = String(Math.floor(total / 60)).padStart(2, '0') + ':' +
+                String(total % 60).padStart(2, '0');
+    // relance la vérification de disponibilité
+    end.dispatchEvent(new Event('input',  { bubbles: true }));
+    end.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  start.addEventListener('change', calcFin);
+  duree.addEventListener('change', calcFin);
+  end.addEventListener('change', () => { duree.value = ''; }); // fin modifiée à la main
+})();
+</script>
 <?php include __DIR__ . '/includes/footer.php'; ?>

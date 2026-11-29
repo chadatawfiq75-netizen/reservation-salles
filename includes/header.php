@@ -16,6 +16,8 @@
     <a href="<?= BASE ?>my_reservations.php">Mes réservations</a>
     <?php if (is_admin()): ?>
       <a href="<?= BASE ?>admin/dashboard.php">Dashboard</a>
+      <a href="<?= BASE ?>admin/users.php">Utilisateurs</a>
+      <a href="<?= BASE ?>admin/reservations.php">Réservations</a>
       <a href="<?= BASE ?>admin/rooms.php">Gérer salles</a>
       <a href="<?= BASE ?>admin/maintenance.php">Maintenance</a>
     <?php endif; ?>
